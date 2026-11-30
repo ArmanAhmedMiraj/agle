@@ -1,0 +1,25 @@
+{
+  "version": "agle_text_v1",
+  "buckets": 65536,
+  "ngrams": [
+    2,
+    3,
+    4
+  ],
+  "labels": [
+    "abuse",
+    "sexual",
+    "threat"
+  ],
+  "bias": [
+    -0.7088066475237217,
+    -1.7901319873855392,
+    -4.374030496706045
+  ],
+  "thresholds": [
+    0.35,
+    0.55,
+    0.75
+  ],
+  "hash": "fnv1a32_utf8"
+}

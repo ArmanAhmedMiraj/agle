@@ -1,0 +1,48 @@
+{
+  "bangla_test": {
+    "abuse": {
+      "precision": 0.846,
+      "recall": 0.907,
+      "f1": 0.876,
+      "positives": 668,
+      "n": 1021
+    },
+    "sexual": {
+      "precision": 0.636,
+      "recall": 0.71,
+      "f1": 0.671,
+      "positives": 155,
+      "n": 1021
+    },
+    "threat": {
+      "precision": 0.842,
+      "recall": 0.765,
+      "f1": 0.802,
+      "positives": 132,
+      "n": 1021
+    }
+  },
+  "banglish_test": {
+    "abuse": {
+      "precision": 0.933,
+      "recall": 0.933,
+      "f1": 0.933,
+      "positives": 15,
+      "n": 31
+    },
+    "sexual": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.857,
+      "positives": 4,
+      "n": 31
+    },
+    "threat": {
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.933,
+      "positives": 8,
+      "n": 31
+    }
+  }
+}
