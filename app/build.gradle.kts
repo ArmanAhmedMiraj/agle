@@ -12,8 +12,8 @@ android {
         applicationId = "com.agle.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 6
+        versionName = "0.6.0"
     }
 
     // Fixed test key, so each new build installs over the old one without uninstalling.

@@ -28,7 +28,7 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun CasesScreen(onHelp: () -> Unit) {
+fun CasesScreen(onHelp: () -> Unit, onProof: () -> Unit) {
     val context = LocalContext.current
     var confirmWipe by remember { mutableStateOf(false) }
     val cases = CaseStore.cases
@@ -62,8 +62,10 @@ fun CasesScreen(onHelp: () -> Unit) {
 
         cases.forEach { CaseCard(it) }
 
+        PrimaryButton("প্রমাণ সংগ্রহ (স্ক্রিনশট ও রেকর্ডিং)", onClick = onProof)
+
         if (cases.isNotEmpty()) {
-            PrimaryButton("সাহায্য নিন", onClick = onHelp)
+            SecondaryButton("সাহায্য নিন", onClick = onHelp)
             SecondaryButton(
                 if (confirmWipe) "নিশ্চিত? আবার চাপলে সব কেস মুছে যাবে" else "সব কেস মুছুন"
             ) {

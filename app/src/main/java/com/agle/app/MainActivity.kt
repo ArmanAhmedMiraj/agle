@@ -24,8 +24,9 @@ import com.agle.app.ui.AppsPinScreen
 import com.agle.app.ui.CasesScreen
 import com.agle.app.ui.CheckMessageScreen
 import com.agle.app.ui.ConsentScreen
-import com.agle.app.ui.HelpScreen
+import com.agle.app.ui.GuideScreen
 import com.agle.app.ui.HomeScreen
+import com.agle.app.ui.ProofScreen
 import com.agle.app.ui.TopBar
 import com.agle.app.ui.WelcomeScreen
 
@@ -93,9 +94,10 @@ fun AgleApp(onExit: () -> Unit, openTarget: String?, onTargetHandled: () -> Unit
                         onCases = { screen = "cases" }
                     )
                     "check" -> CheckMessageScreen()
-                    "help" -> HelpScreen()
+                    "help" -> GuideScreen(onProof = { screen = "proof" })
                     "alerts" -> AlertsScreen()
-                    "cases" -> CasesScreen(onHelp = { screen = "help" })
+                    "cases" -> CasesScreen(onHelp = { screen = "help" }, onProof = { screen = "proof" })
+                    "proof" -> ProofScreen()
                 }
             }
         }
