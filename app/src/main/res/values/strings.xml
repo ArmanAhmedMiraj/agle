@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_guard_desc">আগলে Chat Guard শুধু আপনার বেছে নেওয়া মেসেজিং অ্যাপের খোলা চ্যাট পড়ে ঝুঁকিপূর্ণ বার্তা খোঁজে। সব বিশ্লেষণ ফোনেই হয়। কিছুই নিজে থেকে রিপোর্ট হয় না।</string>
+</resources>

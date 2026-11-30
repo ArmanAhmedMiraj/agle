@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/chat_guard_desc"
+    android:accessibilityEventTypes="typeWindowContentChanged|typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="true"
+    android:notificationTimeout="400"
+    android:packageNames="com.whatsapp,com.whatsapp.w4b,com.facebook.orca,com.facebook.mlite,org.telegram.messenger,org.telegram.messenger.web,com.imo.android.imoim,com.imo.android.imous,com.viber.voip,org.thoughtcrime.securesms,jp.naver.line.android,com.tencent.mm,com.google.android.apps.messaging,com.samsung.android.messaging,com.android.mms,com.skype.raider,com.discord" />

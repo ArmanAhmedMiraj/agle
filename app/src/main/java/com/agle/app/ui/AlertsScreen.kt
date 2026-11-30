@@ -43,16 +43,19 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun AlertsScreen() {
+fun AlertsScreen(onImage: () -> Unit) {
     val context = LocalContext.current
     var listenerOn by remember { mutableStateOf(false) }
     var notifOn by remember { mutableStateOf(true) }
+    var chatOn by remember { mutableStateOf(false) }
 
     fun refresh() {
         listenerOn = NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
         notifOn = Build.VERSION.SDK_INT < 33 ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
+        val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+        chatOn = enabled.contains(context.packageName + "/")
     }
 
     // Re-check the permissions every time the user comes back from Settings.
@@ -68,21 +71,49 @@ fun AlertsScreen() {
 
     ScreenColumn {
         Title(
-            "সতর্কতা",
-            "WhatsApp, Messenger, Facebook, Instagram, Telegram, imo, SMS সহ জনপ্রিয় সব প্ল্যাটফর্মের নোটিফিকেশন ফোনেই পরীক্ষা হয়। প্রতিটি সতর্কতা এনক্রিপ্ট করে শুধু এই ফোনে কেস হিসেবে সংরক্ষিত হয়।"
+            "সতর্কতা ও Guard",
+            "জনপ্রিয় সব মেসেজিং ও সোশ্যাল প্ল্যাটফর্ম ফোনেই পরীক্ষা হয়। প্রতিটি সতর্কতা এনক্রিপ্ট করে শুধু এই ফোনে কেস হিসেবে সংরক্ষিত হয়।"
         )
 
         AgleCard {
             Text(
-                if (listenerOn) "✓ নোটিফিকেশন পড়ার অনুমতি চালু" else "নোটিফিকেশন পড়ার অনুমতি বন্ধ",
+                if (listenerOn) "✓ নোটিফিকেশন গার্ড চালু" else "নোটিফিকেশন গার্ড বন্ধ",
                 fontWeight = FontWeight.Bold, color = AgleColors.Aubergine
             )
-            Text("Settings-এ গিয়ে \"আগলে\" চালু করুন।", fontSize = 13.sp, color = AgleColors.Muted)
+            Text(
+                "নতুন বার্তা ও নোটিফিকেশনে আসা ছবি পরীক্ষা করে। Settings-এ গিয়ে \"আগলে\" চালু করুন।",
+                fontSize = 13.sp, color = AgleColors.Muted
+            )
             if (!listenerOn) {
                 PrimaryButton("অনুমতি দিন") {
                     context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 }
             }
+        }
+
+        AgleCard {
+            Text(
+                if (chatOn) "✓ Chat Guard চালু" else "Chat Guard বন্ধ",
+                fontWeight = FontWeight.Bold, color = AgleColors.Aubergine
+            )
+            Text(
+                "খোলা চ্যাট পড়ে। এতে আপনার আগের বার্তাও দেখা যায়, তাই আপনি চেয়েছিলেন নাকি চাননি বোঝা যায়। শুধু আপনার বেছে নেওয়া মেসেজিং অ্যাপে কাজ করে। Accessibility-তে গিয়ে \"আগলে Chat Guard\" চালু করুন।",
+                fontSize = 13.sp, color = AgleColors.Muted
+            )
+            if (!chatOn) {
+                PrimaryButton("Chat Guard চালু করুন") {
+                    context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                }
+            }
+        }
+
+        AgleCard {
+            Text("Image Shield", fontWeight = FontWeight.Bold, color = AgleColors.Aubergine)
+            Text(
+                "কোনো ছবি অস্বস্তিকর লাগলে পরীক্ষা করুন। ছবি ঝাপসা দেখানো হয় এবং কোথাও পাঠানো হয় না।",
+                fontSize = 13.sp, color = AgleColors.Muted
+            )
+            PrimaryButton("ছবি পরীক্ষা করুন", onClick = onImage)
         }
 
         AgleCard {

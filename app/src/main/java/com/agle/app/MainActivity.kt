@@ -1,6 +1,7 @@
 package com.agle.app
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -14,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -26,6 +28,7 @@ import com.agle.app.ui.CheckMessageScreen
 import com.agle.app.ui.ConsentScreen
 import com.agle.app.ui.GuideScreen
 import com.agle.app.ui.HomeScreen
+import com.agle.app.ui.ImageShieldScreen
 import com.agle.app.ui.ProofScreen
 import com.agle.app.ui.TopBar
 import com.agle.app.ui.WelcomeScreen
@@ -35,9 +38,12 @@ class MainActivity : ComponentActivity() {
     // Set when the user taps an Agle alert, so the app opens straight on the alerts screen.
     private val target = mutableStateOf<String?>(null)
 
+    // Set when the user shares a picture to Agle from a chat or the gallery.
+    private val sharedImage = mutableStateOf<Uri?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        target.value = intent?.getStringExtra("open")
+        readIntent(intent)
         // Loads the encrypted cases from the phone.
         CaseStore.load(this)
         setContent {
@@ -45,7 +51,9 @@ class MainActivity : ComponentActivity() {
                 AgleApp(
                     onExit = { finishAndRemoveTask() },
                     openTarget = target.value,
-                    onTargetHandled = { target.value = null }
+                    onTargetHandled = { target.value = null },
+                    sharedImage = sharedImage.value,
+                    onSharedHandled = { sharedImage.value = null }
                 )
             }
         }
@@ -54,18 +62,45 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        target.value = intent.getStringExtra("open")
+        readIntent(intent)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun readIntent(intent: Intent?) {
+        if (intent == null) return
+        if (intent.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true) {
+            val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+            if (uri != null) sharedImage.value = uri
+        } else {
+            target.value = intent.getStringExtra("open")
+        }
     }
 }
 
 @androidx.compose.runtime.Composable
-fun AgleApp(onExit: () -> Unit, openTarget: String?, onTargetHandled: () -> Unit) {
+fun AgleApp(
+    onExit: () -> Unit,
+    openTarget: String?,
+    onTargetHandled: () -> Unit,
+    sharedImage: Uri?,
+    onSharedHandled: () -> Unit
+) {
     var screen by rememberSaveable { mutableStateOf("welcome") }
+    var imageUri by remember { mutableStateOf<Uri?>(null) }
 
     LaunchedEffect(openTarget) {
         if (openTarget == "alerts") {
             screen = "alerts"
             onTargetHandled()
+        }
+    }
+
+    // A picture shared from another app opens Image Shield straight away.
+    LaunchedEffect(sharedImage) {
+        if (sharedImage != null) {
+            imageUri = sharedImage
+            screen = "image"
+            onSharedHandled()
         }
     }
 
@@ -95,9 +130,10 @@ fun AgleApp(onExit: () -> Unit, openTarget: String?, onTargetHandled: () -> Unit
                     )
                     "check" -> CheckMessageScreen()
                     "help" -> GuideScreen(onProof = { screen = "proof" })
-                    "alerts" -> AlertsScreen()
+                    "alerts" -> AlertsScreen(onImage = { screen = "image" })
                     "cases" -> CasesScreen(onHelp = { screen = "help" }, onProof = { screen = "proof" })
                     "proof" -> ProofScreen()
+                    "image" -> ImageShieldScreen(initialUri = imageUri, onHelp = { screen = "help" })
                 }
             }
         }

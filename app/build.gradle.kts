@@ -12,8 +12,13 @@ android {
         applicationId = "com.agle.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 6
-        versionName = "0.6.0"
+        versionCode = 7
+        versionName = "0.7.0"
+
+        // Phones are 64-bit or 32-bit ARM. This keeps the APK smaller.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     // Fixed test key, so each new build installs over the old one without uninstalling.
@@ -54,4 +59,6 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.2")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
+    // Runs the on-device image model (Image Shield).
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.19.2")
 }
