@@ -12,11 +12,25 @@ android {
         applicationId = "com.agle.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.3.0"
+    }
+
+    // Fixed test key, so each new build installs over the old one without uninstalling.
+    // For testing only; a private release key will be used before any public release.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("agle-test.keystore")
+            storePassword = "agletest"
+            keyAlias = "agle"
+            keyPassword = "agletest"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
         }
