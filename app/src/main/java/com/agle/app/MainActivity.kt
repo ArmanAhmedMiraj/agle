@@ -1,5 +1,6 @@
 package com.agle.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -10,12 +11,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.agle.app.ui.AgleColors
+import com.agle.app.ui.AlertsScreen
 import com.agle.app.ui.AppsPinScreen
 import com.agle.app.ui.CheckMessageScreen
 import com.agle.app.ui.ConsentScreen
@@ -25,19 +28,41 @@ import com.agle.app.ui.TopBar
 import com.agle.app.ui.WelcomeScreen
 
 class MainActivity : ComponentActivity() {
+
+    // Set when the user taps an Agle alert, so the app opens straight on the alerts screen.
+    private val target = mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        target.value = intent?.getStringExtra("open")
         setContent {
             MaterialTheme {
-                AgleApp(onExit = { finishAndRemoveTask() })
+                AgleApp(
+                    onExit = { finishAndRemoveTask() },
+                    openTarget = target.value,
+                    onTargetHandled = { target.value = null }
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        target.value = intent.getStringExtra("open")
     }
 }
 
 @androidx.compose.runtime.Composable
-fun AgleApp(onExit: () -> Unit) {
+fun AgleApp(onExit: () -> Unit, openTarget: String?, onTargetHandled: () -> Unit) {
     var screen by rememberSaveable { mutableStateOf("welcome") }
+
+    LaunchedEffect(openTarget) {
+        if (openTarget == "alerts") {
+            screen = "alerts"
+            onTargetHandled()
+        }
+    }
 
     // Android back button: inner screens go back to Home, Home goes to Welcome.
     BackHandler(enabled = screen != "welcome") {
@@ -57,9 +82,14 @@ fun AgleApp(onExit: () -> Unit) {
                 when (screen) {
                     "consent" -> ConsentScreen(onNext = { screen = "apps" })
                     "apps" -> AppsPinScreen(onDone = { screen = "home" })
-                    "home" -> HomeScreen(onCheck = { screen = "check" }, onHelp = { screen = "help" })
+                    "home" -> HomeScreen(
+                        onCheck = { screen = "check" },
+                        onHelp = { screen = "help" },
+                        onAlerts = { screen = "alerts" }
+                    )
                     "check" -> CheckMessageScreen()
                     "help" -> HelpScreen()
+                    "alerts" -> AlertsScreen()
                 }
             }
         }
