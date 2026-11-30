@@ -45,6 +45,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agle.app.R
+import com.agle.app.guard.AlertStore
+import com.agle.app.guard.Platforms
 
 /** Top bar used on every inner screen: logo on the left, quick exit on the right. */
 @Composable
@@ -122,7 +124,7 @@ fun WelcomeScreen(onStart: () -> Unit, onLater: () -> Unit, onExit: () -> Unit) 
 }
 
 @Composable
-private fun ScreenColumn(content: @Composable () -> Unit) {
+internal fun ScreenColumn(content: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -130,7 +132,7 @@ private fun ScreenColumn(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Title(text: String, sub: String? = null) {
+internal fun Title(text: String, sub: String? = null) {
     Text(text, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = AgleColors.Aubergine)
     if (sub != null) Text(sub, fontSize = 14.sp, color = AgleColors.Muted)
 }
@@ -168,15 +170,23 @@ fun ConsentScreen(onNext: () -> Unit) {
 
 @Composable
 fun AppsPinScreen(onDone: () -> Unit) {
-    val apps = listOf("WhatsApp", "Messenger", "imo")
-    val picked = remember { mutableStateListOf(true, true, true) }
+    val context = LocalContext.current
+    val picked = remember {
+        mutableStateListOf<Boolean>().apply {
+            val off = Platforms.disabled(context)
+            Platforms.all.forEach { add(it.name !in off) }
+        }
+    }
     var pin by remember { mutableStateOf("") }
     ScreenColumn {
-        Title("কোন অ্যাপ দেখব?", "পরে Telegram ও Instagram যোগ হবে।")
-        apps.forEachIndexed { i, name ->
-            AgleCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(name, fontWeight = FontWeight.Bold, color = AgleColors.Aubergine, modifier = Modifier.weight(1f))
+        Title("কোন প্ল্যাটফর্ম দেখব?", "যেগুলো বেছে নেবেন, শুধু সেগুলোর নোটিফিকেশন পরীক্ষা হবে।")
+        AgleCard {
+            Platforms.all.forEachIndexed { i, p ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { picked[i] = !picked[i] },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(p.name, fontWeight = FontWeight.Bold, color = AgleColors.Aubergine, modifier = Modifier.weight(1f))
                     Checkbox(
                         checked = picked[i],
                         onCheckedChange = { picked[i] = it },
@@ -215,12 +225,16 @@ fun AppsPinScreen(onDone: () -> Unit) {
                 }
             }
         }
-        PrimaryButton("চালু করুন", onClick = onDone)
+        PrimaryButton("চালু করুন") {
+            Platforms.saveEnabled(context, Platforms.all.filterIndexed { i, _ -> picked[i] }.map { it.name }.toSet())
+            onDone()
+        }
     }
 }
 
 @Composable
-fun HomeScreen(onCheck: () -> Unit, onHelp: () -> Unit) {
+fun HomeScreen(onCheck: () -> Unit, onHelp: () -> Unit, onAlerts: () -> Unit) {
+    val context = LocalContext.current
     ScreenColumn {
         Text("শুভ দিন", color = AgleColors.Muted)
         Title("আপনি সুরক্ষিত আছেন")
@@ -228,7 +242,7 @@ fun HomeScreen(onCheck: () -> Unit, onHelp: () -> Unit) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Image(painterResource(R.drawable.guard), contentDescription = "Guard চালু", modifier = Modifier.size(150.dp))
                 Text(
-                    "Guard চালু · WhatsApp, Messenger, imo",
+                    "Guard চালু · ${Platforms.enabledCount(context)}টি প্ল্যাটফর্ম",
                     fontWeight = FontWeight.Bold, fontSize = 13.sp, color = AgleColors.Violet,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFFEFE4F8)).padding(horizontal = 12.dp, vertical = 4.dp)
                 )
@@ -242,7 +256,7 @@ fun HomeScreen(onCheck: () -> Unit, onHelp: () -> Unit) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HomeTile("সাহায্য", "৯৯৯ · ১০৯ · PCSW", Modifier.weight(1f), onHelp)
-            HomeTile("বার্তা পরীক্ষা", "অন-ডিভাইস AI", Modifier.weight(1f), onCheck)
+            HomeTile("সতর্কতা", "${AlertStore.alerts.size}টি · নোটিফিকেশন গার্ড", Modifier.weight(1f), onAlerts)
         }
     }
 }
