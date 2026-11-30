@@ -1,5 +1,9 @@
 # Agle (আগলে)
 
+## ⬇️ [Download the app (agle.apk)](https://github.com/ArmanAhmedMiraj/agle/releases/latest/download/agle.apk)
+
+Tap the link on an Android phone (Android 8.0 or newer) and install. If Android asks, allow "Install unknown apps" for your browser. All analysis stays on the phone; the app has no internet permission.
+
 **A private, Bangla-first Android app that helps women notice online abuse, keep proof, and find help.**
 Her guide is **Ananna (অনন্যা)**, an AI character (not a human counsellor).
 
@@ -174,9 +178,8 @@ Where Team NeuroNex is at for the hackathon: **the Android app is built and read
 
 ## 11. Install and build
 
-1. On GitHub open **Actions**, pick the latest green run, and download **agle-apk** from Artifacts.
-2. Unzip it and install `app-debug.apk` on an Android phone (Android 8.0 or newer).
-3. Open Agle, follow Ananna's steps, then switch on Notification Guard (and Chat Guard if wanted) from the **সতর্কতা** screen.
+1. On an Android phone (8.0 or newer), open the **[direct download link](https://github.com/ArmanAhmedMiraj/agle/releases/latest/download/agle.apk)** at the top of this page and install `agle.apk`. If Android asks, allow "Install unknown apps" for your browser.
+2. Open Agle, follow Ananna's steps, then switch on Notification Guard (and Chat Guard if wanted) from the **সতর্কতা** screen.
 
 To build locally: open the project in Android Studio, or run `gradle assembleDebug` with JDK 17 and the Android SDK.
 
