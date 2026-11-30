@@ -17,9 +17,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.agle.app.data.CaseStore
 import com.agle.app.ui.AgleColors
 import com.agle.app.ui.AlertsScreen
 import com.agle.app.ui.AppsPinScreen
+import com.agle.app.ui.CasesScreen
 import com.agle.app.ui.CheckMessageScreen
 import com.agle.app.ui.ConsentScreen
 import com.agle.app.ui.HelpScreen
@@ -35,6 +37,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         target.value = intent?.getStringExtra("open")
+        // Loads the encrypted cases from the phone.
+        CaseStore.load(this)
         setContent {
             MaterialTheme {
                 AgleApp(
@@ -85,11 +89,13 @@ fun AgleApp(onExit: () -> Unit, openTarget: String?, onTargetHandled: () -> Unit
                     "home" -> HomeScreen(
                         onCheck = { screen = "check" },
                         onHelp = { screen = "help" },
-                        onAlerts = { screen = "alerts" }
+                        onAlerts = { screen = "alerts" },
+                        onCases = { screen = "cases" }
                     )
                     "check" -> CheckMessageScreen()
                     "help" -> HelpScreen()
                     "alerts" -> AlertsScreen()
+                    "cases" -> CasesScreen(onHelp = { screen = "help" })
                 }
             }
         }

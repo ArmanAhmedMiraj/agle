@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agle.app.R
+import com.agle.app.data.CaseStore
 import com.agle.app.guard.AlertStore
 import com.agle.app.guard.Platforms
 
@@ -233,7 +234,7 @@ fun AppsPinScreen(onDone: () -> Unit) {
 }
 
 @Composable
-fun HomeScreen(onCheck: () -> Unit, onHelp: () -> Unit, onAlerts: () -> Unit) {
+fun HomeScreen(onCheck: () -> Unit, onHelp: () -> Unit, onAlerts: () -> Unit, onCases: () -> Unit) {
     val context = LocalContext.current
     ScreenColumn {
         Text("শুভ দিন", color = AgleColors.Muted)
@@ -251,8 +252,13 @@ fun HomeScreen(onCheck: () -> Unit, onHelp: () -> Unit, onAlerts: () -> Unit) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HomeTile("কেস", "শীঘ্রই আসছে", Modifier.weight(1f)) {}
-            HomeTile("Master Case", "শীঘ্রই আসছে", Modifier.weight(1f)) {}
+            HomeTile("কেস", "${CaseStore.cases.size}টি · এনক্রিপ্টেড", Modifier.weight(1f), onCases)
+            HomeTile(
+                "Master Case",
+                "${CaseStore.cases.mapNotNull { it.masterId }.distinct().size}টি",
+                Modifier.weight(1f),
+                onCases
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HomeTile("সাহায্য", "৯৯৯ · ১০৯ · PCSW", Modifier.weight(1f), onHelp)

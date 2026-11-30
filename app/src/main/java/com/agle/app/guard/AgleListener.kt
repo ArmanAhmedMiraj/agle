@@ -80,6 +80,7 @@ class AgleListener : NotificationListenerService() {
             if (result.severity == Severity.NONE) return
 
             AlertStore.add(
+                applicationContext,
                 AlertItem(System.currentTimeMillis(), app, sender, text, result.severity, result.reason)
             )
             showAlertNotification(applicationContext, result.severity)

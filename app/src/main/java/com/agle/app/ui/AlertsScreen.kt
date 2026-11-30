@@ -67,7 +67,10 @@ fun AlertsScreen() {
     val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
 
     ScreenColumn {
-        Title("সতর্কতা", "WhatsApp, Messenger, Facebook, Instagram, Telegram, imo, SMS সহ জনপ্রিয় সব প্ল্যাটফর্মের নোটিফিকেশন ফোনেই পরীক্ষা হয়।")
+        Title(
+            "সতর্কতা",
+            "WhatsApp, Messenger, Facebook, Instagram, Telegram, imo, SMS সহ জনপ্রিয় সব প্ল্যাটফর্মের নোটিফিকেশন ফোনেই পরীক্ষা হয়। প্রতিটি সতর্কতা এনক্রিপ্ট করে শুধু এই ফোনে কেস হিসেবে সংরক্ষিত হয়।"
+        )
 
         AgleCard {
             Text(
@@ -96,7 +99,10 @@ fun AlertsScreen() {
             val model = AgleTextModel.load(context)
             val sample = "reply na dile tor chobi sobaike pathiye dibo"
             val r = ContextEngine.assess(model, sample, "")
-            AlertStore.add(AlertItem(System.currentTimeMillis(), "পরীক্ষা", "Test", sample, r.severity, r.reason))
+            AlertStore.add(
+                context,
+                AlertItem(System.currentTimeMillis(), "পরীক্ষা", "Test", sample, r.severity, r.reason)
+            )
             showAlertNotification(context, r.severity)
         }
 
@@ -126,6 +132,9 @@ private fun AlertCard(a: AlertItem) {
     ) {
         Text("${a.severity.bangla} · ${a.severity.english}", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = AgleColors.Aubergine)
         Text("${a.app} · ${a.sender} · $whenText", fontSize = 12.sp, color = AgleColors.Muted)
+        if (a.caseId.isNotEmpty()) {
+            Text("কেস ${a.caseId}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AgleColors.Violet)
+        }
         Text(a.text, fontSize = 14.sp, color = AgleColors.Aubergine)
         Text(a.reason, fontSize = 13.sp, color = AgleColors.Muted)
     }
