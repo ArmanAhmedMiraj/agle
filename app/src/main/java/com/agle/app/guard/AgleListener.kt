@@ -26,33 +26,56 @@ import java.util.concurrent.Executors
 
 const val ALERT_CHANNEL = "agle_alerts"
 
-/** Shows Agle's own private alert. The message text is never put in the notification. */
-fun showAlertNotification(context: android.content.Context, severity: Severity) {
+private fun openAgle(context: android.content.Context, target: String, code: Int): PendingIntent {
+    val i = Intent(context, MainActivity::class.java).apply {
+        putExtra("open", target)
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+    }
+    return PendingIntent.getActivity(
+        context, code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+}
+
+/**
+ * Shows Agle's own alert. It slides down from the top of the screen over whatever app she is using,
+ * with buttons to collect proof or get help. The message text is never put in the notification.
+ */
+fun showAlertNotification(
+    context: android.content.Context,
+    severity: Severity,
+    app: String = "",
+    caseId: String = "",
+    reason: String = ""
+) {
     val nm = context.getSystemService(NotificationManager::class.java)
     if (Build.VERSION.SDK_INT >= 26) {
-        nm.createNotificationChannel(
-            NotificationChannel(ALERT_CHANNEL, "আগলে সতর্কতা", NotificationManager.IMPORTANCE_HIGH)
-        )
+        val ch = NotificationChannel(ALERT_CHANNEL, "আগলে সতর্কতা", NotificationManager.IMPORTANCE_HIGH)
+        ch.enableVibration(true)
+        nm.createNotificationChannel(ch)
     }
     if (Build.VERSION.SDK_INT >= 33 &&
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
         != PackageManager.PERMISSION_GRANTED
     ) return
 
-    val open = Intent(context, MainActivity::class.java).apply {
-        putExtra("open", "alerts")
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-    }
-    val pending = PendingIntent.getActivity(
-        context, 1, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-    )
+    val where = if (app.isNotBlank()) " · $app" else ""
+    val caseLine = if (caseId.isNotBlank()) "কেস $caseId সংরক্ষিত হয়েছে। " else ""
+    val detail = if (reason.isNotBlank()) reason else "একটি বার্তায় ঝুঁকি পাওয়া গেছে।"
+
     val n = NotificationCompat.Builder(context, ALERT_CHANNEL)
         .setSmallIcon(android.R.drawable.stat_sys_warning)
-        .setContentTitle("আগলে: সতর্কতা (${severity.bangla})")
-        .setContentText("একটি বার্তায় ঝুঁকি পাওয়া গেছে। খুলে দেখুন।")
+        .setContentTitle("আগলে: ${severity.bangla}$where")
+        .setContentText(caseLine + detail)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(caseLine + detail))
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+        .setDefaults(NotificationCompat.DEFAULT_ALL)
         .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
         .setAutoCancel(true)
-        .setContentIntent(pending)
+        .setContentIntent(openAgle(context, "alerts", 1))
+        .addAction(0, "প্রমাণ নিন", openAgle(context, "proof", 2))
+        .addAction(0, "সাহায্য", openAgle(context, "help", 3))
+        .addAction(0, "কেস দেখুন", openAgle(context, "cases", 4))
         .build()
     NotificationManagerCompat.from(context).notify(System.currentTimeMillis().toInt(), n)
 }
@@ -91,11 +114,11 @@ class AgleListener : NotificationListenerService() {
             val result = ContextEngine.assess(model, text, "")
             if (result.severity == Severity.NONE) return
 
-            AlertStore.add(
+            val caseId = AlertStore.add(
                 applicationContext,
                 AlertItem(System.currentTimeMillis(), app, sender, text, result.severity, result.reason)
             )
-            showAlertNotification(applicationContext, result.severity)
+            showAlertNotification(applicationContext, result.severity, app, caseId, result.reason)
         } catch (e: Exception) {
             // Never crash the listener because of one odd notification.
         }
@@ -113,15 +136,16 @@ class AgleListener : NotificationListenerService() {
                 val score = ImageShield.explicitScore(applicationContext, bitmap)
                 val severity = ImageShield.severity(score)
                 if (severity == Severity.NONE) return@execute
-                AlertStore.add(
+                val reason = ImageShield.reason(score)
+                val caseId = AlertStore.add(
                     applicationContext,
                     AlertItem(
                         System.currentTimeMillis(), app, sender,
                         "সম্ভাব্য আপত্তিকর ছবি (ছবিটি সংরক্ষিত হয়নি)",
-                        severity, ImageShield.reason(score)
+                        severity, reason
                     )
                 )
-                showAlertNotification(applicationContext, severity)
+                showAlertNotification(applicationContext, severity, app, caseId, reason)
             } catch (e: Exception) {
                 // Skip this picture.
             }

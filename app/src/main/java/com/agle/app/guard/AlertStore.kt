@@ -22,11 +22,13 @@ object AlertStore {
     val alerts = mutableStateListOf<AlertItem>()
     private val main = Handler(Looper.getMainLooper())
 
-    fun add(context: Context, item: AlertItem) {
+    /** Saves the alert as an encrypted case and returns the case ID (empty if saving failed). */
+    fun add(context: Context, item: AlertItem): String {
         val id = try { CaseStore.record(context.applicationContext, item) } catch (e: Exception) { "" }
         main.post {
             alerts.add(0, item.copy(caseId = id))
             if (alerts.size > 50) alerts.removeAt(alerts.size - 1)
         }
+        return id
     }
 }

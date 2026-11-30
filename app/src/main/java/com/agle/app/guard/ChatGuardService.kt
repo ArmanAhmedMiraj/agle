@@ -69,11 +69,13 @@ class ChatGuardService : AccessibilityService() {
                 val result = ContextEngine.assess(model, line.text, earlier)
                 if (result.severity == Severity.NONE) continue
 
-                AlertStore.add(
+                val caseId = AlertStore.add(
                     applicationContext,
                     AlertItem(System.currentTimeMillis(), app, title, line.text, result.severity, result.reason)
                 )
-                showAlertNotification(applicationContext, result.severity)
+                // A card slides in over the chat right away. If Android refuses it, the top notification is used.
+                val shown = AlertPopup.show(this, result.severity, app, caseId, result.reason)
+                if (!shown) showAlertNotification(applicationContext, result.severity, app, caseId, result.reason)
             }
         } catch (e: Exception) {
             // Never crash because of one odd screen.

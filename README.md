@@ -38,7 +38,7 @@ Agle watches **only what she allows**, understands it **on her own phone**, and 
 1. **She sets it up in two minutes.** Ananna introduces herself, explains every permission, and lets her pick which apps to watch and set a secret PIN. Under-18 users get child-safety rules.
 2. **A message arrives.** Agle reads the notification (Notification Guard) or the open chat (Chat Guard), if she switched them on.
 3. **The AI judges it.** The text model scores abuse, sexual harassment and threat. The Context Engine reads her earlier messages: if she asked for or welcomed the message, Agle stays silent; if she refused it, the level goes up.
-4. **She is alerted privately.** The lock screen shows only a generic warning, never the message.
+4. **She is alerted at once, privately.** A card slides in over the chat with the level, the reason and the case ID, plus buttons to collect proof or get help. The lock screen shows only a generic warning, never the message.
 5. **A case is created automatically.** Each alert gets a case ID (`AGL-2026-0001`). Cases from the same person on the same app link into a Master Case (`AGL-M-001`), which shows a pattern of repeated abuse.
 6. **She collects proof.** One tap for a screenshot or screen recording of the chat, with the case ID and time written on the image.
 7. **She gets help.** Ananna walks her through six steps: safety, proof, helplines, stopping image spread, block and report, follow-up. Every number and link is one tap.
@@ -63,10 +63,10 @@ Agle watches **only what she allows**, understands it **on her own phone**, and 
 | <img src="docs/screenshots/07-cases-master-case.png" width="230"> | <img src="docs/screenshots/08-proof-capture.png" width="230"> | <img src="docs/screenshots/09-image-shield.png" width="230"> |
 | Linked incidents, stored encrypted. | Timestamped screenshots and recordings. | Blurred preview; asks "Did you ask for this picture?" |
 
-| Step-by-step help |
-|:--:|
-| <img src="docs/screenshots/10-step-by-step-help.png" width="230"> |
-| Six calm steps with one-tap calls and links. |
+| Step-by-step help | Instant alert popup |
+|:--:|:--:|
+| <img src="docs/screenshots/10-step-by-step-help.png" width="230"> | <img src="docs/screenshots/11-popup-alert.png" width="230"> |
+| Six calm steps with one-tap calls and links. | Slides in over the chat the moment a risky message arrives. |
 
 ### UI and UX choices
 
@@ -82,6 +82,7 @@ Agle watches **only what she allows**, understands it **on her own phone**, and 
 |---|---|
 | **Notification Guard** | With permission, checks incoming notifications from the apps she chooses: WhatsApp, Messenger, Facebook, Instagram, Telegram, imo, Viber, Signal, Snapchat, TikTok, X, LINE, WeChat, SMS, Discord, Skype, Gmail. Pictures shown in notifications are checked too. |
 | **Chat Guard** | Optional accessibility service that reads the open chat. It sees her earlier messages, so the Context Engine can tell a message she asked for from one she refused. |
+| **Instant alert popup** | When something risky arrives while she is chatting, a card slides in from the side over the chat (and a top notification for Notification Guard). It shows the level, the reason and her case ID, never the message text, with buttons **প্রমাণ নিন** (collect proof), **সাহায্য** (help) and **বন্ধ** (close). The case is already saved. |
 | **Context Engine** | Silent if she asked for or welcomed the message. Otherwise Medium, High or Critical. Threats and blackmail are never treated as consent. The latest refusal wins. |
 | **Image Shield** | Share a picture to Agle (or pick one from the gallery). It is checked on the phone and shown blurred, and Agle asks "Did you ask for this picture?" before saving anything. The picture itself is never saved. |
 | **Cases and Master Case** | Every alert becomes a case. Cases from the same person on the same app link into a Master Case. Stored encrypted on the phone. |

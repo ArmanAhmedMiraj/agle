@@ -89,8 +89,8 @@ fun AgleApp(
     var imageUri by remember { mutableStateOf<Uri?>(null) }
 
     LaunchedEffect(openTarget) {
-        if (openTarget == "alerts") {
-            screen = "alerts"
+        if (openTarget in listOf("alerts", "proof", "help", "cases")) {
+            screen = openTarget!!
             onTargetHandled()
         }
     }

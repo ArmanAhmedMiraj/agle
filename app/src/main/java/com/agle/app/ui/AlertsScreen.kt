@@ -130,11 +130,11 @@ fun AlertsScreen(onImage: () -> Unit) {
             val model = AgleTextModel.load(context)
             val sample = "reply na dile tor chobi sobaike pathiye dibo"
             val r = ContextEngine.assess(model, sample, "")
-            AlertStore.add(
+            val caseId = AlertStore.add(
                 context,
                 AlertItem(System.currentTimeMillis(), "পরীক্ষা", "Test", sample, r.severity, r.reason)
             )
-            showAlertNotification(context, r.severity)
+            showAlertNotification(context, r.severity, "পরীক্ষা", caseId, r.reason)
         }
 
         if (AlertStore.alerts.isEmpty()) {

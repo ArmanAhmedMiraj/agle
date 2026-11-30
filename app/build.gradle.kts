@@ -12,8 +12,8 @@ android {
         applicationId = "com.agle.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "0.7.0"
+        versionCode = 8
+        versionName = "0.8.0"
 
         // Phones are 64-bit or 32-bit ARM. This keeps the APK smaller.
         ndk {
