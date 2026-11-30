@@ -168,7 +168,9 @@ agle/
 
 ## 10. Status
 
-Where Team NeuroNex is at for the hackathon: the Android app is **built**. All features above are implemented, the project compiles with the Android toolchain, and the APK is built by GitHub Actions. The full on-phone test of every feature is still to be done. We will report test results honestly.
+Where Team NeuroNex is at for the hackathon: **the Android app is built and ready.** All features above are implemented, the project compiles with the Android toolchain, and the APK is built by GitHub Actions.
+
+**Testing is under way.** The app is being tested by a small, limited group of girls from our university, on their own phones. We are collecting their feedback on the wording, the alerts and the help steps, and we will improve Agle from it. This is early testing with a small group, not a formal study, so we do not claim measured results yet.
 
 ## 11. Install and build
 
