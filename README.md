@@ -9,7 +9,8 @@ Her guide is **Ananna (অনন্যা)**, an AI character (not a human couns
 
 | | |
 |---|---|
-| **Team** | **NeuroNex** |
+| **Team** | **NeuroNex** (5 members, Daffodil International University) |
+| **Members** | 1. Arman Ahmed Miraj (team lead)<br>2. Rawnak Alam<br>3. Shinthiya Islam Ayshi<br>4. MD Abid Hasan Khan<br>5. Afia Fahmida |
 | **Event** | AI & TGBV Hackathon 2026, organised by Share-Net Bangladesh |
 | **Challenge theme** | **3. Empowerment and Response**: tools that help young people recognise, prevent and respond to technology-facilitated gender-based violence (TGBV) |
 | **Team lead** | Arman Ahmed Miraj, CSE, Daffodil International University (GitHub: [ArmanAhmedMiraj](https://github.com/ArmanAhmedMiraj)) |
@@ -192,6 +193,16 @@ To build locally: open the project in Android Studio, or run `gradle assembleDeb
 
 ## 13. Team and licence
 
-**Team NeuroNex.** Team lead: Arman Ahmed Miraj. Character art, logo and Guard badge by our designer.
+**Team NeuroNex** (Daffodil International University)
+
+| # | Member | Role |
+|---|---|---|
+| 1 | Arman Ahmed Miraj | Team lead ([GitHub](https://github.com/ArmanAhmedMiraj)) |
+| 2 | Rawnak Alam | Team member |
+| 3 | Shinthiya Islam Ayshi | Team member |
+| 4 | MD Abid Hasan Khan | Team member |
+| 5 | Afia Fahmida | Team member |
+
+Character art, logo and Guard badge by our designer.
 
 Licensed under AGPL-3.0, because Agle includes the AGPL-licensed NudeNet model. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.
